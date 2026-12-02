@@ -1,0 +1,46 @@
+graph TB
+    subgraph Before["❌ BEFORE: Legacy Tenant Model"]
+        direction TB
+        
+        subgraph OldPlatform["Platform"]
+            OldTenant1["Tenant A<br/>(per-user)"]
+            OldTenant2["Tenant B<br/>(per-user)"]
+            OldTenant3["Tenant C<br/>(per-user)"]
+        end
+
+        OldTenant1 --> OldUser1["👤 User A"]
+        OldTenant2 --> OldUser2["👤 User B"]
+        OldTenant3 --> OldUser3["👤 User C"]
+
+        OldUser1 --> OldProviders1["Providers"]
+        OldUser2 --> OldProviders2["Providers"]
+        
+        Note1["❌ Each user = own tenant<br/>❌ Resources scoped by tenantId<br/>❌ tenantId in JWT but unused<br/>❌ No workspace isolation<br/>❌ Magic link URL broken<br/>❌ Webhooks globally visible"]
+    end
+
+    subgraph After["✅ AFTER: Workspace-as-Tenant Model"]
+        direction TB
+        
+        subgraph NewPlatform["Platform (DEFAULT_TENANT_ID = 'default')"]
+            subgraph WS1["🏠 Workspace A<br/>(personal)"]
+                NewUser1["👤 User A"]
+                WS1Providers["OAuth Providers"]
+                WS1Clients["OAuth Clients"]
+                WS1Webhooks["Webhooks"]
+                WS1Audit["Audit Logs"]
+            end
+            
+            subgraph WS2["🏠 Workspace B<br/>(personal)"]
+                NewUser2["👤 User B"]
+                WS2Providers["OAuth Providers"]
+                WS2Clients["OAuth Clients"]
+            end
+
+            subgraph WS3["👥 Team Workspace"]
+                TeamMembers["Members: A, B"]
+                WS3Resources["Shared Resources"]
+            end
+        end
+
+        Note2["✅ Single platform tenant<br/>✅ Resources scoped by workspaceId<br/>✅ wid claim in JWT<br/>✅ Workspace isolation for all resources<br/>✅ Magic link uses auth.platform.example<br/>✅ Per-workspace quotas & subscriptions"]
+    end

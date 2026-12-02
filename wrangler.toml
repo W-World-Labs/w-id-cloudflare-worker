@@ -1,0 +1,40 @@
+name = "ssoauth"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# D1 Database
+[[d1_databases]]
+binding = "DB"
+database_name = "ssoauth-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "drizzle"
+
+# KV Namespace for Sessions
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "00000000000000000000000000000000"
+
+# R2 Storage (avatars, assets, etc.)
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "example-worker-assets"
+
+# Cloudflare Email Sending
+# Configure a verified sender domain before enabling outbound mail.
+# Keep `remote = true` out of the committed config so local dev does not send real email by accident.
+[[send_email]]
+name = "EMAIL"
+
+# Environment Variables (set via wrangler secret)
+# GITHUB_CLIENT_ID
+# GITHUB_CLIENT_SECRET
+# GOOGLE_CLIENT_ID
+# GOOGLE_CLIENT_SECRET
+# MICROSOFT_CLIENT_ID
+# MICROSOFT_CLIENT_SECRET
+# JWT_SECRET
+# ENCRYPTION_KEY
+
+[vars]
+SUPER_ADMIN_GITHUB = ""
+BASE_URL = "http://localhost:8787"

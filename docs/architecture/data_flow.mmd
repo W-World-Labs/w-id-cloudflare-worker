@@ -1,0 +1,55 @@
+sequenceDiagram
+    participant U as 👤 User
+    participant CF as ☁️ Cloudflare Edge
+    participant MW as 🛡️ Middleware
+    participant Auth as 🔐 Auth Routes
+    participant Svc as 🧩 Services
+    participant D1 as 🗄️ D1 Database
+    participant KV as ⚡ KV Store
+    participant IdP as 🌍 OAuth Provider
+
+    Note over U, IdP: === OAuth Login Flow ===
+
+    U->>CF: GET /auth/github/login
+    CF->>MW: appMiddleware (DEFAULT_TENANT_ID)
+    MW->>Auth: auth.ts handler
+    Auth->>KV: Store OAuth state + PKCE
+    Auth->>U: Redirect to GitHub
+
+    U->>IdP: Authorize
+    IdP->>U: Callback with code
+
+    U->>CF: GET /auth/github/callback?code=xxx
+    CF->>Auth: auth.ts callback handler
+    Auth->>IdP: Exchange code for tokens
+    Auth->>Svc: UserService.findOrCreateFromOAuth('default', ...)
+    
+    alt New User
+        Svc->>D1: INSERT user (tenantId='default')
+        Svc->>D1: INSERT workspace (personal)
+        Svc->>D1: INSERT workspace_member (owner)
+        Svc->>D1: INSERT workspace_subscription (free)
+        Svc->>D1: INSERT workspace_quotas (4 resources)
+    end
+
+    Svc->>D1: INSERT oauth_identity
+    Auth->>Svc: SessionService.createSession(user)
+    Svc->>D1: INSERT session
+    Svc->>Svc: WorkspaceService.getPersonalWorkspace(userId)
+    Svc->>KV: PUT session:{id} (userId, tenantId, workspaceId)
+    Svc->>Auth: JWT token (sub, tid, wid, email)
+    Auth->>U: Set cookie + redirect
+
+    Note over U, IdP: === API Resource Access ===
+
+    U->>CF: GET /api/providers (Bearer token)
+    CF->>MW: Verify JWT → resolve user
+    MW->>Svc: WorkspaceService.getPersonalWorkspace(userId)
+    MW->>Auth: Set context (tenantId, workspaceId)
+    Auth->>D1: SELECT FROM oauth_providers WHERE workspace_id = ?
+    Auth->>U: JSON response (workspace-scoped)
+
+    Note over U, IdP: === Audit Trail ===
+
+    Auth->>Svc: AuditService.log({userId, workspaceId, action})
+    Svc->>D1: INSERT audit_log (tenantId='default', workspaceId)

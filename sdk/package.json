@@ -1,0 +1,33 @@
+{
+    "name": "@ssoauth/js",
+    "version": "0.1.2",
+    "description": "Legacy package name for the W-ID JavaScript client",
+    "type": "module",
+    "main": "dist/index.js",
+    "module": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "exports": {
+        ".": {
+            "import": "./dist/index.js",
+            "types": "./dist/index.d.ts"
+        }
+    },
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "tsc",
+        "dev": "tsc --watch"
+    },
+    "devDependencies": {
+        "typescript": "^5.7.0"
+    },
+    "keywords": [
+        "sso",
+        "auth",
+        "oauth",
+        "oidc",
+        "cloudflare"
+    ],
+    "license": "MIT"
+}

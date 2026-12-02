@@ -1,0 +1,11 @@
+-- Security hardening: Remove plaintext client_secret column.
+--
+-- Historical note:
+-- Older local databases briefly carried a plaintext `client_secret` column, but the
+-- checked-in baseline schema already uses `client_secret_hash` only. Running
+-- `ALTER TABLE ... DROP COLUMN client_secret` on a fresh install therefore fails
+-- before later migrations (for example `0011_add_uid.sql`) can apply.
+--
+-- We intentionally keep this migration as a no-op so that:
+-- 1. fresh environments can replay the full migration chain successfully, and
+-- 2. already-migrated databases remain compatible.

@@ -1,0 +1,6 @@
+-- Historical compatibility checkpoint.
+--
+-- The missing runtime columns were backfilled into the original table-creating
+-- migrations so fresh installs replay cleanly. Keep this migration as a no-op
+-- so already-upgraded remote databases can mark it applied without hitting
+-- duplicate-column failures.

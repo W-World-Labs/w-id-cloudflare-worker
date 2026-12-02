@@ -1,0 +1,91 @@
+graph TB
+    subgraph External["🌐 External Clients"]
+        Browser["🖥️ Web Browser"]
+        SDK["📦 W-ID JS Client<br/>(@w-id/sdk, @ssoauth/js legacy)"]
+        ThirdParty["🔗 Third-Party Apps<br/>(Radar, Star, Asset Nexus)"]
+    end
+
+    subgraph Edge["☁️ Cloudflare Edge Runtime"]
+        direction TB
+        
+        subgraph Middleware["🛡️ Middleware Layer"]
+            CORS["CORS"]
+            RateLimit["Rate Limiter"]
+            AppMW["appMiddleware<br/>(DEFAULT_TENANT_ID)"]
+            AdminAuth["Admin Auth Guard"]
+        end
+
+        subgraph Routes["🔀 Route Handlers"]
+            direction LR
+            
+            subgraph AuthRoutes["🔐 Auth Routes"]
+                OAuth["auth.ts<br/>GitHub/Google/ORCID"]
+                Login["login.ts<br/>Password + Magic Link"]
+                Register["register.ts"]
+                MFA["mfa.ts<br/>TOTP/WebAuthn"]
+                MagicLink["magiclink.ts"]
+            end
+
+            subgraph APIRoutes["📡 API Routes"]
+                API["api.ts<br/>Providers, Clients, Users"]
+                OAuthFlow["oauth.ts<br/>Authorization Code + PKCE"]
+                Profile["profile.ts"]
+                WorkspaceAPI["workspace.ts<br/>CRUD + Members"]
+            end
+
+            subgraph AdminRoutes["⚙️ Admin Panel"]
+                Dashboard["dashboard.ts"]
+                Clients["clients.ts"]
+                Settings["settings.ts"]
+                Webhooks["webhooks.ts"]
+                Members["members.ts"]
+                Logs["logs.ts"]
+                System["system.ts"]
+            end
+        end
+
+        subgraph Services["🧩 Service Layer"]
+            direction LR
+            SessionSvc["SessionService<br/>JWT + KV Cache"]
+            UserSvc["UserService<br/>Find/Create + Workspace"]
+            WorkspaceSvc["WorkspaceService<br/>Personal + Team + Quotas"]
+            AuditSvc["AuditService<br/>Security Events"]
+            EmailSvc["EmailService<br/>Resend/Mailgun/SendGrid"]
+            WebhookSvc["WebhookService<br/>Event Dispatch"]
+            StorageSvc["StorageService<br/>R2 Upload"]
+            CryptoSvc["CryptoService<br/>AES-GCM + HMAC"]
+            PasswordSvc["PasswordService<br/>Argon2id"]
+            TOTPSvc["TOTPService<br/>RFC 6238"]
+        end
+    end
+
+    subgraph Storage["💾 Cloudflare Storage"]
+        D1[("🗄️ D1 SQLite<br/>Users, Sessions, Providers,<br/>Workspaces, OAuth Clients,<br/>Audit Logs")]
+        KV["⚡ KV Store<br/>Session Cache, MFA State,<br/>OAuth State, Rate Limits"]
+        R2["📂 R2 Bucket<br/>Avatars, Workspace Logos"]
+    end
+
+    subgraph ExternalAPIs["🌍 External APIs"]
+        GitHub["GitHub OAuth"]
+        Google["Google OAuth"]
+        ORCID["ORCID OAuth"]
+        ResendAPI["Resend Email"]
+        MailgunAPI["Mailgun Email"]
+    end
+
+    Browser --> Middleware
+    SDK --> Middleware
+    ThirdParty --> Middleware
+    
+    Middleware --> Routes
+    Routes --> Services
+    
+    Services --> D1
+    Services --> KV
+    Services --> R2
+    
+    OAuth --> GitHub
+    OAuth --> Google
+    OAuth --> ORCID
+    EmailSvc --> ResendAPI
+    EmailSvc --> MailgunAPI
