@@ -9,7 +9,7 @@
 1. 登录自己的 Cloudflare 和 GitHub 或 GitLab 账号。在 Cloudflare 启用 R2，并确认自己的 workers.dev 子域名。
 2. 点击上方按钮，选择目标账号、新代码仓库和 Worker 名称。为 `DB`、`SESSIONS` 和 `STORAGE` 选择新建的专用资源。
 3. 将 `BASE_URL` 填为 `https://<Worker 名称>.<你的子域名>.workers.dev`，末尾不加斜杠。分别运行两次 `openssl rand -hex 32`，将两个独立结果分别填入 `JWT_SECRET` 和 `ENCRYPTION_KEY`，并妥善保存。
-4. 确认部署命令为 `npm run deploy` 后提交。它会先为选定的 D1 执行迁移，再发布 Worker。打开 `<BASE_URL>/health` 应看到 `status: ok` 和版本 `0.1.2`，打开 `<BASE_URL>/.well-known/openid-configuration` 核对 issuer 与公开地址一致。
+4. 确认部署命令为 `npm run deploy` 后提交。它会先为选定的 D1 执行迁移，再发布 Worker。打开 `<BASE_URL>/health` 应看到 `status: ok` 和版本 `0.1.3`，打开 `<BASE_URL>/.well-known/openid-configuration` 核对 issuer 与公开地址一致。
 
 **配置首位管理员。** 将 `SUPER_ADMIN_GITHUB` 设为自己的 GitHub 用户名。在 GitHub 创建 OAuth App，回调地址填 `<BASE_URL>/auth/github/callback`。在该 Worker 的设置中添加 `GITHUB_CLIENT_ID` 和 `GITHUB_CLIENT_SECRET` 并保存部署，然后从 `/login` 使用该账号登录，进入 `/admin`。请同步维护自己仓库里的普通变量，并在后续发布中复用原有密钥。
 

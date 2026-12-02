@@ -1,6 +1,6 @@
 {
     "name": "@ssoauth/js",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "description": "Legacy package name for the W-ID JavaScript client",
     "type": "module",
     "main": "dist/index.js",
